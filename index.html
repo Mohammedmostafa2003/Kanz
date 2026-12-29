@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الكنز في اللغة العربية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Aref+Ruqaa:wght@700&display=swap">
+<style>
+:root{--bg:#f4f6fc;--card:#fff;--ink:#111c3d;--navy:#0f2257;--gold:#e4b343;--sky:#eaeef8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;line-height:1.7}
+header{background:var(--navy);color:var(--gold);text-align:center;padding:calc(.8rem + env(safe-area-inset-top,0px)) 1rem .8rem;border-bottom:4px solid var(--gold);border-radius:0 0 1.5rem 1.5rem}
+header h1{font-family:"Aref Ruqaa",serif;margin:0;font-size:1.6rem}header small{color:#fff}
+main{max-width:30rem;margin:auto;padding:1rem 1rem 6rem}
+input,select,button,.btn{font:inherit;width:100%;padding:.6rem .8rem;border-radius:1rem;border:1px solid #cfd7ec;background:#fff;color:var(--ink);margin-bottom:.5rem}
+button,.btn{background:var(--navy);color:#fff;border:0;font-weight:700;display:block;text-align:center;text-decoration:none}
+.off{background:var(--sky);color:var(--ink)}
+.card,details{background:var(--card);border-radius:1.2rem;padding:.8rem 1rem;margin:.6rem 0;box-shadow:0 4px 14px #1020301a}
+summary{font-weight:700}
+.due{background:#c1102c;color:#fff;border:3px solid #ffd35c;border-radius:1.2rem;padding:.8rem;font-weight:700;animation:p 1.6s infinite}@keyframes p{50%{box-shadow:0 0 0 7px #c1102c33}}
+.hero{background:var(--navy);color:#fff;border-radius:1.4rem;padding:1rem;text-align:center}
+.msg{color:#a3123a;font-weight:700}small{color:#56628a}.hero small{color:#dbe3fa}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;gap:.3rem;background:var(--navy);padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom,0px))}
+nav:empty{display:none}nav button{margin:0;background:none;font-size:.8rem}nav button.on{background:var(--gold);color:var(--navy)}
+</style>
+</head>
+<body>
+<header><h1>الكنز في اللغة العربية</h1><small>الأستاذ محمد مصطفى - <a style="color:#fff" href="https://wa.me/201270796081">واتساب 01270796081</a></small></header>
+<main id="v">جاري التحميل...</main>
+<nav id="bar"></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const cfg={apiKey:"AIzaSyDRTZVPn9UGcsEkBU-WYQq-zr2_cchV9VM",authDomain:"kanz-9fc91.firebaseapp.com",projectId:"kanz-9fc91",storageBucket:"kanz-9fc91.firebasestorage.app",messagingSenderId:"34072215505",appId:"1:34072215505:web:69d726a9aa4ba4bba8eaf0"};
+const TEACHER="nMkZYDYw6FRDBMaJqgYAlMr993e2";
+const $=i=>document.getElementById(i);
+if(!window.firebase){$("v").textContent="تعذر الاتصال. تأكد من الإنترنت وافتح التطبيق مرة أخرى.";throw 0}
+firebase.initializeApp(cfg);
+const auth=firebase.auth(),db=firebase.firestore();
+const GRADES=["الثالث الابتدائي","الرابع الابتدائي","الخامس الابتدائي","السادس الابتدائي","الأول الإعدادي","الثاني الإعدادي","الثالث الإعدادي"];
+const DAYS=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const esc=x=>String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=x=>String(x).trim().replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c));
+const mail=u=>{u=num(u).toLowerCase();return u.includes("@")?u:u+"@kanz.app"};
+const today=()=>new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+let role="",tab=0,sel="",msg="",students=[],groups=[],news=[],secrets={},subs=[];
+const grp=s=>groups.find(g=>g.id==s.gid);
+const unpaid=s=>(s.items||[]).filter(x=>x.type=="حضور"&&x.text!="غائب").length-(s.paid||0);
+function next(g){if(!g)return"";const[h,m]=g.time.split(":");for(let i=0;i<8;i++){const t=new Date();t.setDate(t.getDate()+i);t.setHours(+h,+m,0,0);if(g.days.includes(t.getDay())&&t>new Date())return t}return""}
+const fail=e=>{msg=typeof e=="string"?e:"حدث خطأ: "+(e.code||e.message);draw()};
+const listen=(ref,f)=>subs.push(ref.onSnapshot(x=>{f(x);draw()},fail));
+auth.onAuthStateChanged(async user=>{
+subs.forEach(x=>x());subs=[];role="";students=[];groups=[];news=[];secrets={};tab=0;sel="";
+if(!user)return draw();
+try{
+let sid="";
+if(user.uid==TEACHER)role="t";else{const p=await db.doc("users/"+user.uid).get();if(!p.exists){msg="هذا الحساب غير مفعل";return auth.signOut()}role=p.data().role;sid=p.data().studentId}
+listen(db.doc("public/groups"),x=>groups=x.data()?.list||[]);
+listen(db.doc("public/news"),x=>news=x.data()?.list||[]);
+if(role=="t"){listen(db.collection("students"),q=>students=q.docs.map(x=>({id:x.id,...x.data()})));listen(db.collection("secrets"),q=>q.docs.forEach(x=>secrets[x.id]=x.data()))}
+else listen(db.doc("students/"+sid),x=>students=x.exists?[{id:x.id,...x.data()}]:[]);
+}catch(e){fail(e)}});
+const gradeSel=id=>`<select id="${id}">${GRADES.map(g=>`<option>${g}</option>`).join("")}</select>`;
+const inp=(id,ph,type="text")=>`<input id="${id}" type="${type}" placeholder="${ph}">`;
+const annc=()=>news.map((x,i)=>`<div class="card">📣 ${esc(x.text)}<br><small>${x.date}</small>${role=="t"?`<button class="off" data-delnews="${i}">حذف</button>`:""}</div>`).join("");
+function file(s){const g=grp(s),n=next(g),items=(s.items||[]).slice().reverse();
+return(role!="t"&&unpaid(s)>=6?`<div class="due">⚠️ المصاريف لم تسدد: ${unpaid(s)} حصص من ٨</div>`:"")+
+`<div class="hero"><b>${role=="p"?"ولي أمر الطالب ":""}${esc(s.name)}</b><br><small>${s.grade}${g?" - "+esc(g.name):""}</small><br>${n?"الحصة القادمة: "+n.toLocaleString("ar-EG",{weekday:"long",hour:"numeric",minute:"2-digit"})+'<div id="cnt" data-t="'+n.getTime()+'"></div>':"لم يتحدد ميعاد"}<small>حصص غير مسددة: ${unpaid(s)}</small></div>`+
+items.map(x=>`<div class="card"><b>${x.type}:</b> ${esc(x.text)}<br><small>${x.date}${x.group?" - "+esc(x.group):""}</small></div>`).join("")}
+function teacherFile(s){const c=secrets[s.id]||{},phone=num(s.pphone||"");
+return`<button class="off" data-open="">رجوع</button><div class="card">الطالب: <b dir="ltr">${esc(c.su)}</b> / <b>${esc(c.sp)}</b><br>ولي الأمر: <b dir="ltr">${esc(c.pu)}</b> / <b>${esc(c.pp)}</b>${phone?`<a class="btn" target="_blank" href="https://wa.me/2${esc(phone)}?text=${encodeURIComponent("متابعة "+s.name+"\nاسم المستخدم: "+c.pu+"\nكلمة المرور: "+c.pp)}">إرسال لولي الأمر</a>`:""}</div>
+<div class="card"><select id="type"><option>حضور</option><option>درجات</option><option>واجب</option><option>سلوك</option></select>${inp("text","مثال: حاضر / غائب / إملاء 9 من 10")}<button id="add">تسجيل</button><button class="off" id="pay">تم استلام المصاريف</button></div>${file(s)}<button class="off" id="del">حذف الطالب</button>`}
+function teacher(){
+if(sel){const s=students.find(x=>x.id==sel);if(s)return teacherFile(s);sel=""}
+if(tab==1)return`<details><summary>➕ طالب جديد</summary>${inp("name","اسم الطالب")}${gradeSel("grade")}<select id="gid"><option value="">بدون مجموعة</option>${groups.map(g=>`<option value="${g.id}">${esc(g.name)} - ${g.grade}</option>`).join("")}</select>${inp("parent","اسم ولي الأمر")}${inp("pphone","موبايل ولي الأمر","tel")}<button id="newst">إضافة وإنشاء الحسابين</button></details>`+GRADES.map(g=>{const a=students.filter(s=>s.grade==g);return a.length?`<details open><summary>${g} (${a.length})</summary>${a.map(s=>`<button class="off" data-open="${s.id}">${esc(s.name)}</button>`).join("")}</details>`:""}).join("");
+if(tab==2)return`<div class="card">${inp("gname","اسم المجموعة")}${gradeSel("ggrade")}${DAYS.map((n,i)=>`<label><input type="checkbox" class="day" value="${i}" style="width:auto"> ${n} </label>`).join("")}${inp("time","الميعاد","time")}${inp("fee","مصاريف الدورة","number")}<button id="newg">إضافة المجموعة</button></div>`+groups.map(g=>`<div class="card"><b>${esc(g.name)}</b> - ${g.grade}<br><small>${g.days.map(i=>DAYS[i]).join(" و")} ${g.time}</small></div>`).join("");
+if(tab==3)return`<div class="card">${inp("ntext","نص الإعلان")}<button id="newn">نشر</button></div>`+annc();
+return`<div class="hero">أهلًا مستر محمد 👋<br><b>${students.length}</b> طالب - <b>${groups.length}</b> مجموعة</div>`+students.filter(s=>unpaid(s)>=6).map(s=>`<div class="card">💳 ${esc(s.name)}: ${unpaid(s)} حصص بدون سداد</div>`).join("")}
+function draw(){const v=$("v"),user=auth.currentUser;
+if(!user){$("bar").innerHTML="";v.innerHTML=`<div class="card">${inp("un","اسم المستخدم")}${inp("pw","كلمة المرور","password")}<button id="go">دخول</button><div class="msg">${esc(msg)}</div></div>`;
+$("go").onclick=async()=>{msg="";try{await auth.signInWithEmailAndPassword(mail($("un").value),num($("pw").value))}catch(e){fail("اسم المستخدم أو كلمة المرور غير صحيحة")}};return}
+if(!role)return;
+v.innerHTML=`<div class="msg">${esc(msg)}</div>`+(role=="t"?teacher():(students[0]?file(students[0]):"<p>جاري تحميل الملف...</p>")+annc())+`<button class="off" id="out">خروج</button>`;
+$("bar").innerHTML=role=="t"?["الرئيسية","الطلاب","المجموعات","الإعلانات"].map((n,i)=>`<button class="${i==tab?"on":""}" data-tab="${i}">${n}</button>`).join(""):"";
+bind();tick()}
+function bind(){
+const on=(id,f)=>{const e=$(id);if(e)e.onclick=async()=>{e.disabled=true;msg="";try{await f(e)}catch(x){fail(x)}e.disabled=false}};
+const all=(a,f)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(b.dataset[a]));
+const s=students.find(x=>x.id==sel),ref=s&&db.doc("students/"+s.id),list=(n,l)=>db.doc("public/"+n).set({list:l});
+all("tab",i=>{tab=+i;sel="";msg="";draw()});all("open",i=>{sel=i;msg="";draw()});
+all("delnews",i=>list("news",news.filter((x,k)=>k!=i)).catch(fail));
+on("out",()=>auth.signOut());
+on("newn",async()=>{const t=$("ntext").value.trim();if(t)await list("news",[{text:t,date:today()},...news])});
+on("newg",async()=>{const name=$("gname").value.trim(),days=[...document.querySelectorAll(".day:checked")].map(x=>+x.value),time=$("time").value;if(!name||!time||!days.length)return fail("اكتب الاسم واختر الأيام والميعاد");await list("groups",[...groups,{id:"g"+Date.now(),name,grade:$("ggrade").value,days,time,fee:+$("fee").value||0}])});
+on("add",async()=>{const text=$("text").value.trim();if(!text)return fail("اكتب التفاصيل");await ref.update({items:firebase.firestore.FieldValue.arrayUnion({type:$("type").value,text,date:today(),group:grp(s)?.name||"",at:Date.now()})})});
+on("pay",async()=>{await ref.update({paid:s.paid+Math.max(0,unpaid(s)),items:firebase.firestore.FieldValue.arrayUnion({type:"مصاريف",text:"تم السداد",date:today(),at:Date.now()})});msg="تم تسجيل السداد"});
+on("del",async e=>{if(!e.dataset.sure){e.dataset.sure=1;e.textContent="اضغط مرة أخرى للتأكيد";return}const c=secrets[s.id]||{},b=db.batch();[c.suid&&"users/"+c.suid,c.puid&&"users/"+c.puid,"secrets/"+s.id,"students/"+s.id].filter(Boolean).forEach(p=>b.delete(db.doc(p)));await b.commit();sel=""});
+on("newst",async()=>{const name=$("name").value.trim();if(!name)return fail("اكتب اسم الطالب");
+const data={name,grade:$("grade").value,gid:$("gid").value,parent:$("parent").value.trim(),pphone:num($("pphone").value),items:[],paid:0};
+const g=groups.find(x=>x.id==data.gid);if(g)data.grade=g.grade;
+const maker=firebase.apps.find(a=>a.name=="maker")||firebase.initializeApp(cfg,"maker");await maker.auth().setPersistence("none");
+const rnd=n=>String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(10,"0").slice(-n);
+const make=async p=>{const u=p+rnd(6),w=rnd(8);const r=await maker.auth().createUserWithEmailAndPassword(mail(u),w);await maker.auth().signOut();return{u,w,id:r.user.uid}};
+const st=await make("s"),pa=await make("p"),doc=db.collection("students").doc(),b=db.batch();
+b.set(doc,data);b.set(db.doc("secrets/"+doc.id),{su:st.u,sp:st.w,suid:st.id,pu:pa.u,pp:pa.w,puid:pa.id});
+b.set(db.doc("users/"+st.id),{role:"s",studentId:doc.id});b.set(db.doc("users/"+pa.id),{role:"p",studentId:doc.id});
+await b.commit();sel=doc.id;draw()})}
+function tick(){const e=$("cnt");if(!e)return;const m=Math.max(0,e.dataset.t-Date.now())/1000|0;e.textContent=`${m/86400|0} يوم ${(m/3600|0)%24} ساعة ${(m/60|0)%60} دقيقة ${m%60} ثانية`}
+setInterval(tick,1000);
+</script>
+</body>
+</html>
