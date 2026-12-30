@@ -262,7 +262,7 @@ const alive=s=>walk(s).list.filter(p=>p.at+LIFE>Date.now());
 const balance=s=>alive(s).reduce((a,p)=>a+p.left,0);
 const earned=s=>alive(s).reduce((a,p)=>a+p.pts,0);
 const expiring=s=>alive(s).filter(p=>p.at+LIFE-Date.now()<7*864e5).reduce((a,p)=>a+p.left,0);
-const REWARDS=[[500,"لقب مميز لمدة أسبوع"],[1000,"إعفاء من واجب مرة"],[2000,"شهادة تقدير"],[4000,"صورة مع المستر أو توقيعه"],[10000,"200 جنيه"]];
+const REWARDS=[[500,"لقب مميز الأسبوع"],[1000,"إعفاء من واجب مرة"],[2000,"شهادة تقدير"],[4000,"صورة مع المستر أو توقيعه"],[10000,"200 جنيه"]];
 const day=t=>new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
 const luck=s=>spins.filter(x=>x.sid==s.id).reduce((p,x)=>p+x.n,0);
 const activeNews=()=>news.filter(x=>!x.until||new Date(x.until)>new Date());
@@ -280,7 +280,7 @@ function card(s,code){d={students:[{...s,sc:code,pc:""}]};const c=cardImage(s.na
 const download=(name,blob)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()};
 const summary=s=>`متابعة ${s.name}\nالحضور: ${present(s)}\nمتوسط الدرجات: ${average(s)??"-"}\nواجبات لم تتم: ${of(s,"واجب").filter(x=>!x.done).length}\nحصص غير مسددة: ${unpaid(s)}\nالأستاذ محمد مصطفى`;
 function reply(q,s){const n=norm(q),g=grp(s),t=next(g),av=average(s),ans={next:t?"حصتك القادمة "+t.toLocaleString("ar-EG",{weekday:"long",hour:"numeric",minute:"2-digit"}):"لم يتحدد ميعاد الحصة",fees:`عليك ${unpaid(s)} حصص غير مسددة من ٨`,grades:av==null?"لا توجد درجات بعد":"متوسط درجاتك "+av+"٪",att:`حضرت ${present(s)} حصة`,hw:of(s,"واجب").filter(x=>!x.done).map(x=>x.text).join("، ")||"لا توجد واجبات مطلوبة",points:`رصيدك ${balance(s)} نقطة`,contact:"رقم المستر 01270796081"};
-const k=Object.keys(ans).filter(k=>INTENTS[k].test(n));return`أهلًا ${s.name.split(" ")[0]} 👋 `+(k.length?k.map(k=>ans[k]).join("، "):"اسألني عن الحصة أو المصاريف أو الدرجات أو الحضور أو الواجب أو النقاط وأي حاجة تخص المنصة. لغير ذلك كلم المستر واتساب.")}
+const k=Object.keys(ans).filter(k=>INTENTS[k].test(n));return`أهلًا ${s.name.split(" ")[0]} 👋 `+(k.length?k.map(k=>ans[k]).join("، "):"اسألني عن الحصة أو المصاريف أو الدرجات أو الحضور أو الواجب أو النقاط. لغير ذلك كلم المستر واتساب.")}
 function extra(s){
 if(view=="عجلة"){const done=spins.find(x=>x.sid==s.id&&x.day==DAY());return`<div class="card" style="text-align:center">▼${wheel(!!done)}<b id="won">${done?(done.n?"مبروك! كسبت "+done.n+" نقطة 🎉":"حظ أوفر المرة الجاية")+"<br>العبها بكرة":"لفة واحدة كل يوم"}</b></div>${role=="s"?`<button id="spin" ${done?'disabled style="opacity:.45"':""}>${done?"🔒 العب بكرة":"🎡 العب"}</button>`:""}<div class="hero">رصيدك ${balance(s)} نقطة</div>`}
 if(view=="الشرف")return boardHtml();
@@ -307,7 +307,7 @@ const editForm=s=>`<details><summary>✏️ تعديل بيانات الطالب
 let conf={},batch=[],drafts=[],cheers=[],redeems=[],kids=[],personal={},pw="",ready={},child=0,sent={},prefs={};
 try{prefs=JSON.parse(localStorage.getItem("kanzPrefs"))||{}}catch(e){}
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const THEMES={"كحلي وذهبي ":["#0f2257","#e4b343"],"أزرق":["#0b4f8a","#7fd0ff"],"أخضر":["#0d5c46","#f2c85b"],"بنفسجي":["#3d2a78","#f4b6d2"]};
+const THEMES={"كحلي وذهبي":["#0f2257","#e4b343"],"أزرق":["#0b4f8a","#7fd0ff"],"أخضر":["#0d5c46","#f2c85b"],"بنفسجي":["#3d2a78","#f4b6d2"]};
 function applyPrefs(){const h=document.documentElement;if(!h||!h.style)return;const[a,b]=THEMES[prefs.theme]||THEMES["كحلي وذهبي"];h.dataset.theme=prefs.dark?"dark":"light";h.style.fontSize=(prefs.size||100)+"%";h.style.setProperty("--red",b);h.style.setProperty("--gold",b);h.style.setProperty("--on","#0f1f4a");
 let st=$("th");if(!st){st=document.createElement("style");st.id="th";document.head.appendChild(st)}st.textContent=`header,#bar,.hero,.count,.wel,.praise{background:${a}!important;color:#fff!important}body{font-family:"${prefs.font||"Cairo"}",Tahoma,sans-serif}`}
 const settings=()=>`<div class="card"><b>الألوان</b>${Object.keys(THEMES).map(n=>`<button data-theme2="${n}" style="background:${THEMES[n][0]};color:#fff">${n}</button>`).join("")}<button class="off" data-pref="dark">${prefs.dark?"☀️ الوضع الفاتح":"🌙 الوضع الداكن"}</button><b>حجم الخط</b><select id="size">${[[90,"صغير"],[100,"متوسط"],[115,"كبير"]].map(([v,n])=>`<option value="${v}" ${v==(prefs.size||100)?"selected":""}>${n}</option>`).join("")}</select><b>نوع الخط</b><select id="font">${["Cairo","Tajawal","Almarai","Changa","Amiri"].map(f=>`<option ${f==prefs.font?"selected":""}>${f}</option>`).join("")}</select></div>`;
