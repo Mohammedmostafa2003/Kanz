@@ -1,13 +1,666 @@
-<!doctype html>
-<meta charset="utf-8">
-<body style="background:#0d0d0f;color:#f0c352;text-align:center">
-<p id="m">جاري التحميل...</p>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08080a" />
+<meta name="robots" content="noindex, nofollow" />
+<title>الكنز في اللغة العربية — تحديثات قادمة</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --bg:#08080a;
+    --bg-2:#0d0d11;
+    --ink:#f6f6f8;
+    --muted:#a3a3b0;
+    --red:#ff2d3f;
+    --red-soft:#ff6b76;
+    --glass:rgba(255,255,255,.05);
+    --glass-2:rgba(255,255,255,.022);
+    --stroke:rgba(255,255,255,.13);
+    --stroke-soft:rgba(255,255,255,.07);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ -webkit-text-size-adjust:100%; }
+
+  html,body{ min-height:100%; }
+
+  body{
+    font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #141419 0%, var(--bg) 55%, #050506 100%);
+    color:var(--ink);
+    min-height:100svh;
+    min-height:100dvh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:clamp(18px,4vw,48px) clamp(14px,4vw,40px);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* ══════════ الخلفية المتحركة ══════════ */
+  .bg{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+
+  .orb{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(70px);
+    will-change:transform,opacity;
+  }
+  .orb--red{
+    width:64vmax; height:64vmax;
+    top:-30vmax; right:-26vmax;
+    background:radial-gradient(circle at 45% 45%, rgba(255,45,63,.55), rgba(255,45,63,.12) 45%, transparent 68%);
+    opacity:.9;
+    animation:driftA 26s ease-in-out infinite alternate;
+  }
+  .orb--white{
+    width:52vmax; height:52vmax;
+    bottom:-26vmax; left:-20vmax;
+    background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.16), rgba(255,255,255,.05) 45%, transparent 70%);
+    opacity:.55;
+    animation:driftB 34s ease-in-out infinite alternate;
+  }
+  .orb--deep{
+    width:38vmax; height:38vmax;
+    bottom:6vmax; right:-14vmax;
+    background:radial-gradient(circle at 50% 50%, rgba(255,45,63,.45), transparent 66%);
+    opacity:.5;
+    animation:driftC 19s ease-in-out infinite alternate;
+  }
+
+  .glow{
+    position:absolute;
+    left:50%; top:50%;
+    width:min(120vw,1000px); height:min(120vw,1000px);
+    transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(255,45,63,.30), rgba(255,45,63,.09) 38%, transparent 62%);
+    animation:breathe 7.5s ease-in-out infinite;
+  }
+
+  .mesh{
+    position:absolute; inset:-2px;
+    background-image:
+      linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size:72px 72px;
+    -webkit-mask-image:radial-gradient(circle at 50% 42%, #000 0%, rgba(0,0,0,.55) 45%, transparent 74%);
+            mask-image:radial-gradient(circle at 50% 42%, #000 0%, rgba(0,0,0,.55) 45%, transparent 74%);
+    opacity:.45;
+  }
+
+  .grain{
+    position:absolute; inset:0;
+    opacity:.055;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    background-size:160px 160px;
+  }
+
+  .vignette{
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 45%, transparent 32%, rgba(0,0,0,.62) 100%);
+  }
+
+  /* ══════════ الغبار / الجزيئات ══════════ */
+  .dust{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .dust i{
+    position:absolute;
+    bottom:-6vh;
+    width:2px; height:2px;
+    border-radius:50%;
+    background:rgba(255,255,255,.85);
+    box-shadow:0 0 6px rgba(255,255,255,.55);
+    animation-name:rise;
+    animation-timing-function:linear;
+    animation-iteration-count:infinite;
+    will-change:transform,opacity;
+  }
+  .dust i.red{ background:rgba(255,80,96,.9); box-shadow:0 0 8px rgba(255,45,63,.7); }
+
+  /* ══════════ المسرح والكارت الزجاجي ══════════ */
+  .stage{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:660px;
+    display:flex;
+    justify-content:center;
+    margin-block:auto; /* توسيط رأسي بدون قص المحتوى لو الشاشة أقصر من الكارت */
+  }
+
+  .card-wrap{
+    width:100%;
+    animation:floaty 9s ease-in-out 1.3s infinite;
+    will-change:transform;
+  }
+
+  .card{
+    position:relative;
+    width:100%;
+    padding:clamp(26px,5.2vw,52px) clamp(18px,4.6vw,46px) clamp(22px,4.4vw,40px);
+    border-radius:30px;
+    text-align:center;
+    overflow:hidden;
+    background:
+      linear-gradient(158deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.028) 42%, rgba(255,45,63,.07) 100%),
+      rgba(9,9,12,.62);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:
+      0 50px 130px -50px rgba(0,0,0,1),
+      0 24px 90px -34px rgba(255,45,63,.42),
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 0 1px rgba(255,255,255,.03),
+      inset 0 -70px 90px -80px rgba(255,45,63,.55);
+    -webkit-backdrop-filter:blur(26px) saturate(150%);
+            backdrop-filter:blur(26px) saturate(150%);
+    animation:enter 1s cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  /* لمعة زجاجية أعلى الكارت */
+  .card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    background:radial-gradient(125% 62% at 50% -14%, rgba(255,255,255,.26), transparent 62%);
+    pointer-events:none;
+  }
+
+  /* شعرة حمراء أعلى الكارت */
+  .card::after{
+    content:'';
+    position:absolute;
+    top:0; left:14%; right:14%;
+    height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,45,63,1), transparent);
+    opacity:1;
+    filter:drop-shadow(0 0 6px rgba(255,45,63,.8));
+  }
+
+  .card > *{ position:relative; z-index:1; }
+
+  /* ══════════ الهوية والشارة ══════════ */
+  .brand{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:clamp(14px,3.5vw,17px);
+    font-weight:800;
+    letter-spacing:.2px;
+    color:#fff;
+    animation:rise2 .9s cubic-bezier(.2,.75,.25,1) .12s both;
+  }
+  .mark{
+    position:relative;
+    width:11px; height:11px;
+    border-radius:50%;
+    background:linear-gradient(160deg, #ff5060, var(--red));
+    box-shadow:0 0 14px rgba(255,45,63,.9), 0 0 0 1px rgba(255,255,255,.22) inset;
+    animation:ring 2.6s ease-out infinite;
+    flex:0 0 auto;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:clamp(11px,2.9vw,12.5px);
+    font-weight:700;
+    letter-spacing:.3px;
+    color:#ffd9dd;
+    background:rgba(255,45,63,.12);
+    border:1px solid rgba(255,45,63,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+    animation:rise2 .9s cubic-bezier(.2,.75,.25,1) .2s both;
+  }
+  .badge .pulse{
+    width:6px; height:6px;
+    border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 10px rgba(255,45,63,.95);
+    animation:blink 1.6s ease-in-out infinite;
+  }
+
+  /* ══════════ العناوين ══════════ */
+  .headline{
+    margin:20px 0 12px;
+    font-size:clamp(24px,6.6vw,44px);
+    font-weight:900;
+    line-height:1.42;
+    letter-spacing:-.2px;
+    color:#fff;
+    text-wrap:balance;
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .28s both;
+  }
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .headline{
+      background-image:linear-gradient(100deg,#ffffff 0%,#ffffff 34%,#ff9ba3 46%,#ffffff 58%,#ffffff 100%);
+      background-size:250% 100%;
+      background-repeat:repeat;
+      background-position:0% 50%;
+      -webkit-background-clip:text;
+              background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:rise2 1s cubic-bezier(.2,.75,.25,1) .28s both,
+                shimmer 7.5s linear 1.6s infinite;
+    }
+  }
+
+  .sub{
+    font-size:clamp(20px,5.2vw,30px);
+    font-weight:800;
+    line-height:1.5;
+    color:#fff;
+    text-shadow:0 0 30px rgba(255,45,63,.35);
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .36s both;
+  }
+  .sub .accent{
+    background:linear-gradient(180deg,#ff5f6d,#ff2d3f);
+    -webkit-background-clip:text;
+            background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:var(--red);
+  }
+
+  .await{
+    margin-top:12px;
+    font-size:clamp(13px,3.4vw,16px);
+    font-weight:600;
+    letter-spacing:.6px;
+    color:var(--muted);
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .44s both;
+  }
+
+  /* ══════════ التايمر ══════════ */
+  .timer{
+    display:flex;
+    justify-content:center;
+    align-items:stretch;
+    gap:clamp(6px,1.8vw,12px);
+    margin:clamp(22px,5vw,34px) auto 0;
+    max-width:420px;
+    width:100%;
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .52s both;
+  }
+
+  .unit{
+    flex:1 1 0;
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:clamp(10px,2.6vw,16px) 4px;
+    border-radius:18px;
+    background:linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.14),
+      0 10px 26px -18px rgba(0,0,0,.9);
+    -webkit-backdrop-filter:blur(10px);
+            backdrop-filter:blur(10px);
+    overflow:hidden;
+  }
+  .unit--days[hidden]{ display:none; }
+
+  .unit .num{
+    display:block;
+    font-size:clamp(22px,6.8vw,40px);
+    font-weight:900;
+    line-height:1;
+    color:#fff;
+    font-variant-numeric:tabular-nums;
+    font-feature-settings:"tnum" 1;
+    letter-spacing:.5px;
+    transform-origin:50% 60%;
+    will-change:transform,opacity;
+  }
+  .unit--sec .num{ color:var(--red-soft); text-shadow:0 0 22px rgba(255,45,63,.55); }
+  .unit .num.is-tick{ animation:tick .42s cubic-bezier(.22,.9,.24,1); }
+
+  .unit .lbl{
+    font-size:clamp(9.5px,2.5vw,12px);
+    font-weight:700;
+    letter-spacing:.4px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  /* حالة انتهاء التايمر */
+  .returning{
+    display:none;
+    margin:clamp(22px,5vw,32px) auto 0;
+    font-size:clamp(15px,4vw,19px);
+    font-weight:800;
+    letter-spacing:.4px;
+    color:var(--red-soft);
+    text-shadow:0 0 26px rgba(255,45,63,.5);
+    animation:breatheSoft 2.6s ease-in-out infinite;
+  }
+  .is-done .timer{ display:none; }
+  .is-done .returning{ display:block; }
+
+  /* ══════════ الفوتر ══════════ */
+  .rule{
+    height:1px;
+    width:64px;
+    margin:clamp(20px,4.5vw,30px) auto clamp(14px,3.4vw,20px);
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.32), transparent);
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .6s both;
+  }
+
+  .author{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:clamp(12px,3.1vw,13.5px);
+    font-weight:700;
+    letter-spacing:.4px;
+    color:#cfcfd8;
+    animation:rise2 1s cubic-bezier(.2,.75,.25,1) .66s both;
+  }
+  .author::before{
+    content:'';
+    width:16px; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,45,63,.9));
+  }
+  .author::after{
+    content:'';
+    width:16px; height:1px;
+    background:linear-gradient(90deg, rgba(255,45,63,.9), transparent);
+  }
+
+  /* ══════════ الحركات ══════════ */
+  @keyframes enter{
+    from{ opacity:0; transform:translateY(30px) scale(.965); filter:blur(8px); }
+    to{ opacity:1; transform:none; filter:blur(0); }
+  }
+  @keyframes rise2{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:none; }
+  }
+  @keyframes floaty{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-9px); }
+  }
+  @keyframes driftA{
+    from{ transform:translate3d(0,0,0) scale(1); }
+    to{ transform:translate3d(-7vw,6vh,0) scale(1.14); }
+  }
+  @keyframes driftB{
+    from{ transform:translate3d(0,0,0) scale(1.05); }
+    to{ transform:translate3d(8vw,-5vh,0) scale(1); }
+  }
+  @keyframes driftC{
+    from{ transform:translate3d(0,0,0) scale(.95); }
+    to{ transform:translate3d(-5vw,-7vh,0) scale(1.15); }
+  }
+  @keyframes breathe{
+    0%,100%{ opacity:.34; transform:translate(-50%,-50%) scale(1); }
+    50%{ opacity:.72; transform:translate(-50%,-50%) scale(1.09); }
+  }
+  @keyframes breatheSoft{
+    0%,100%{ opacity:.75; }
+    50%{ opacity:1; }
+  }
+  @keyframes shimmer{
+    0%{ background-position:150% 50%; }
+    100%{ background-position:-50% 50%; }
+  }
+  @keyframes tick{
+    0%{ transform:translateY(-58%) scale(.92); opacity:0; filter:blur(3px); }
+    65%{ transform:translateY(0) scale(1.02); opacity:1; filter:blur(0); }
+    100%{ transform:translateY(0) scale(1); opacity:1; filter:blur(0); }
+  }
+  @keyframes ring{
+    0%{ box-shadow:0 0 14px rgba(255,45,63,.9), 0 0 0 0 rgba(255,45,63,.5); }
+    70%{ box-shadow:0 0 14px rgba(255,45,63,.9), 0 0 0 12px rgba(255,45,63,0); }
+    100%{ box-shadow:0 0 14px rgba(255,45,63,.9), 0 0 0 0 rgba(255,45,63,0); }
+  }
+  @keyframes blink{
+    0%,100%{ opacity:1; }
+    50%{ opacity:.25; }
+  }
+  @keyframes rise{
+    0%{ transform:translate3d(0,0,0); opacity:0; }
+    12%{ opacity:.85; }
+    88%{ opacity:.35; }
+    100%{ transform:translate3d(var(--dx,0px),-108vh,0); opacity:0; }
+  }
+
+  /* ══════════ احترام تقليل الحركة ══════════ */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation:none !important;
+      transition:none !important;
+    }
+    .headline{
+      background:none !important;
+      -webkit-text-fill-color:currentColor !important;
+      color:#fff !important;
+    }
+    .dust{ display:none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- خلفية متحركة: هالات + شبكة + حبيبات -->
+  <div class="bg" aria-hidden="true">
+    <div class="orb orb--red"></div>
+    <div class="orb orb--white"></div>
+    <div class="orb orb--deep"></div>
+    <div class="glow"></div>
+    <div class="mesh"></div>
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- جزيئات صاعدة -->
+  <div class="dust" id="dust" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="card-wrap">
+      <section class="card" id="card" aria-labelledby="headline">
+
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <span>الكنز في اللغة العربية</span>
+        </div>
+
+        <div class="badge">
+          <span class="pulse" aria-hidden="true"></span>
+          <span>تحديثات جارية الآن</span>
+        </div>
+
+        <h1 class="headline" id="headline">يوجد بعض التحديثات الهامة بالمنصة</h1>
+
+        <p class="sub">سنعود <span class="accent">قريبًا</span></p>
+
+        <p class="await">انتظرونا بعد التحديثات</p>
+
+        <div class="timer" id="timer" role="timer" aria-live="off">
+          <div class="unit unit--days" data-unit="days" hidden>
+            <span class="num" id="days">00</span>
+            <span class="lbl">أيام</span>
+          </div>
+          <div class="unit" data-unit="hours">
+            <span class="num" id="hours">20</span>
+            <span class="lbl">ساعة</span>
+          </div>
+          <div class="unit" data-unit="minutes">
+            <span class="num" id="minutes">00</span>
+            <span class="lbl">دقيقة</span>
+          </div>
+          <div class="unit unit--sec" data-unit="seconds">
+            <span class="num" id="seconds">00</span>
+            <span class="lbl">ثانية</span>
+          </div>
+        </div>
+
+        <p class="returning" id="returning">جارٍ العودة…</p>
+
+        <div class="rule"></div>
+
+        <p class="author">الأستاذ محمد مصطفى</p>
+
+      </section>
+    </div>
+  </main>
+
 <script>
-Promise.all([1,2,3,4,5].map(async i=>{
-const r=await fetch("part"+i+".txt?v="+Date.now());
-const t=(await r.text()).trimEnd();
-if(!r.ok||!t.endsWith("#END"+i))throw "الجزء "+i+" ناقص أو مش مرفوع";
-return t.slice(0,t.lastIndexOf("\n#END"))
-})).then(p=>{document.open();document.write(p.join("\n"));document.close()})
-.catch(e=>document.getElementById("m").textContent=e)
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════════
+     ✏️  عدّل هذا السطر فقط: وقت رجوع المنصة (وقت القاهرة +02:00)
+     ════════════════════════════════════════════════════════════════
+     الصيغة:  سنة-شهر-يوم T ساعة:دقيقة:ثانية + التوقيت
+     مثال : '2027-01-01T00:00:00+02:00'
+     لو حبيت تجدد التايمر، غيّر التاريخ ده لأي وقت في المستقبل.
+     ──────────────────────────────────────────────────────────────── */
+  const TARGET = '2027-01-01T00:00:00+02:00';
+  /* ════════════════════════════════════════════════════════════════ */
+
+  var card      = document.getElementById('card');
+  var timer     = document.getElementById('timer');
+  var returning = document.getElementById('returning');
+  var dustBox   = document.getElementById('dust');
+
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) { reduceMotion = false; }
+
+  var nodes = {
+    days:    { box: document.querySelector('[data-unit="days"]'),    num: document.getElementById('days') },
+    hours:   { box: document.querySelector('[data-unit="hours"]'),   num: document.getElementById('hours') },
+    minutes: { box: document.querySelector('[data-unit="minutes"]'), num: document.getElementById('minutes') },
+    seconds: { box: document.querySelector('[data-unit="seconds"]'), num: document.getElementById('seconds') }
+  };
+
+  /* ── التايمر ────────────────────────────────────────────────── */
+  var targetMs = new Date(TARGET).getTime();
+
+  // لو التاريخ مكتوب بشكل غلط، منكسرش الصفحة: بنفترض ٢٠ ساعة من دلوقتي.
+  if (isNaN(targetMs)) {
+    targetMs = Date.now() + 20 * 60 * 60 * 1000;
+  }
+
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function setNum(key, value) {
+    var node = nodes[key];
+    if (!node || !node.num) return;
+    if (node.num.textContent === value) return;
+    node.num.textContent = value;
+    if (reduceMotion) return;
+    // إعادة تشغيل أنيميشن النزول/الظهور مع كل تغيير في الرقم
+    node.num.classList.remove('is-tick');
+    void node.num.offsetWidth;
+    node.num.classList.add('is-tick');
+  }
+
+  function tick() {
+    var remaining = targetMs - Date.now();
+
+    if (remaining <= 0) {
+      card.classList.add('is-done');
+      timer.setAttribute('aria-hidden', 'true');
+      returning.setAttribute('aria-hidden', 'false');
+      if (rafId !== null) { clearInterval(rafId); rafId = null; }
+      return;
+    }
+
+    card.classList.remove('is-done');
+    returning.setAttribute('aria-hidden', 'true');
+
+    var totalSeconds = Math.floor(remaining / 1000);
+    var days    = Math.floor(totalSeconds / 86400);
+    var hours   = Math.floor((totalSeconds % 86400) / 3600);
+    var minutes = Math.floor((totalSeconds % 3600) / 60);
+    var seconds = totalSeconds % 60;
+
+    if (days > 0) {
+      nodes.days.box.removeAttribute('hidden');
+      setNum('days', pad2(days));
+    } else {
+      nodes.days.box.setAttribute('hidden', '');
+    }
+
+    setNum('hours', pad2(hours));
+    setNum('minutes', pad2(minutes));
+    setNum('seconds', pad2(seconds));
+  }
+
+  var rafId = setInterval(tick, 1000);
+  tick();
+
+  /* ── جزيئات الغبار ──────────────────────────────────────────── */
+  function seedDust() {
+    if (!dustBox || reduceMotion) return;
+    var count = window.innerWidth < 600 ? 18 : 30;
+    var frag = document.createDocumentFragment();
+
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('i');
+      var size = Math.random() < 0.82 ? 2 : 3;
+      var duration = 14 + Math.random() * 16;
+      var delay = -Math.random() * duration;
+      var drift = (Math.random() * 120 - 60).toFixed(1) + 'px';
+
+      p.style.left = (Math.random() * 100).toFixed(2) + '%';
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.opacity = (0.25 + Math.random() * 0.55).toFixed(2);
+      p.style.animationDuration = duration.toFixed(1) + 's';
+      p.style.animationDelay = delay.toFixed(1) + 's';
+      p.style.setProperty('--dx', drift);
+      if (Math.random() < 0.22) p.className = 'red';
+
+      frag.appendChild(p);
+    }
+    dustBox.appendChild(frag);
+  }
+
+  seedDust();
+
+  // لو المستخدم غيّر حجم الشاشة بشكل كبير، نعيد توزيع الجزيئات
+  var lastWidth = window.innerWidth;
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerWidth - lastWidth) < 220) return;
+    lastWidth = window.innerWidth;
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (dustBox) dustBox.textContent = '';
+      seedDust();
+    }, 400);
+  });
+
+  // رجوع للتاب يخلي التايمر يتزامن فورًا
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) tick();
+  });
+})();
 </script>
+</body>
+</html>
